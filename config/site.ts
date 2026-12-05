@@ -74,6 +74,14 @@ export const home = {
     eyebrow: '02 / Featured work',
     title: ['Out of our heads.', 'Into the open.'],
     aside: 'A mix of what we’ve made: games, platforms, a podcast and ideas we couldn’t leave alone.',
+    // The wide lead card above the grid: one game from config/games.ts with its trailer
+    // (or capture), play link and trailer link. Its name, genre, status and links come
+    // from the game's entry; only the flag and the line are written here.
+    spotlight: {
+      game: 'biscayne',
+      flag: 'Free demo out now',
+      line: 'Miami Beach, 1983. Grandpa left you a strip mall and a mob debt. The whole first act is free to play in your browser.',
+    },
     // Mixed on purpose: `game` ids come from config/games.ts, `project` ids from config/projects.ts.
     items: [
       { type: 'game', id: 'exponential-dead' },

@@ -3,6 +3,7 @@ import { home } from '@/config/site'
 import { featuredItems, type FeaturedItem } from '@/lib/content'
 import ProjectArtwork from '@/components/projects/ProjectArtwork'
 import { ExternalLink, OwnerTag, SectionHead, Status } from '@/components/ui/primitives'
+import { Spotlight } from './Spotlight'
 
 function Art({ entry }: { entry: FeaturedItem }) {
   if (entry.type === 'game') {
@@ -12,12 +13,14 @@ function Art({ entry }: { entry: FeaturedItem }) {
   return <ProjectArtwork project={entry.item} />
 }
 
-// Mixed work, each card tagged with whose it is and linking straight to the real thing.
+// One game spotlit wide on top, then mixed work, each card tagged with whose it is
+// and linking straight to the real thing.
 export function Featured() {
   const { featured } = home
   return (
     <section id="work" className="featured section-shell" aria-labelledby="featured-title">
       <SectionHead id="featured-title" eyebrow={featured.eyebrow} title={featured.title} tone="muted" aside={<p>{featured.aside}</p>} />
+      <Spotlight />
       <ul className="featured-grid">
         {featuredItems().map((entry) => {
           const { item } = entry

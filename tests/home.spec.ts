@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { games } from '@/config/games'
 import { people } from '@/config/people'
-import { home, site } from '@/config/site'
-import { featuredItems } from '@/lib/content'
+import { gamesPage, home, site } from '@/config/site'
+import { featuredItems, playLabel, spotlightGame } from '@/lib/content'
+import { youtubeWatchUrl } from '@/lib/youtube'
 import { jsonLdNodes } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -49,6 +50,28 @@ test('featured work links to the real thing and tags each card with its owner', 
       await expect(link).toHaveAttribute('target', '_blank')
     }
   }
+})
+
+test('the spotlight above featured work shows its game, line, trailer and links from config', async ({ page }) => {
+  const game = spotlightGame()
+  const spotlight = page.getByRole('article', { name: game.name, exact: true })
+  await expect(spotlight).toContainText(home.featured.spotlight.flag)
+  await expect(spotlight).toContainText(home.featured.spotlight.line)
+  await expect(spotlight).toContainText(game.status)
+  await expect(spotlight.locator('.owner-tag')).toContainText(people[game.owner].firstName)
+  await expect(spotlight.getByRole('img', { name: game.capture.alt })).toBeVisible()
+  expect(game.url, 'the spotlit game has somewhere to play it').toBeTruthy()
+  const play = spotlight.getByRole('link', { name: new RegExp(`^${playLabel(game)}`) })
+  await expect(play).toHaveAttribute('href', game.url!)
+  await expect(play).toHaveAttribute('target', '_blank')
+  if (game.trailer) {
+    const watchUrl = youtubeWatchUrl(game.trailer.youtubeId)
+    await expect(spotlight.getByRole('link', { name: new RegExp(`^${gamesPage.trailer.youtube}`) })).toHaveAttribute('href', watchUrl)
+    await expect(spotlight.getByRole('link', { name: `${gamesPage.trailer.play}: ${game.name}, ${game.trailer.length}` })).toHaveAttribute('href', watchUrl)
+  }
+  // It leads the section, above the grid.
+  const order = await page.locator('#work').evaluate((section) => [...section.querySelectorAll('.spotlight, .featured-grid')].map((el) => el.className))
+  expect(order[0]).toMatch(/spotlight/)
 })
 
 test('the games strip links every game to its card on /games', async ({ page }) => {

@@ -16,6 +16,9 @@ export function gameById(id: string): Game {
 // The words on a game's play link: its own label (a free demo, say) or plain "Play".
 export const playLabel = (game: Game) => game.playLabel ?? gamesPage.play
 
+// The game in the home page's wide lead card above the featured grid.
+export const spotlightGame = () => gameById(home.featured.spotlight.game)
+
 export function featuredItems(): FeaturedItem[] {
   return home.featured.items.map((entry) =>
     entry.type === 'game' ? { type: 'game', item: gameById(entry.id) } : { type: 'project', item: projectById(entry.id) },
