@@ -84,8 +84,9 @@ const paths = {
 const startUrl = { 'fourth-and-chalk': (url) => `${url}/?seed=7` }
 
 const targets = [
-  // A game with no public build yet has no site to capture; its image comes from its own capture tooling.
-  ...games.filter((game) => game.url).map((game) => ({ ...game, kind: 'game' })),
+  // A game with no site of its own to capture (no public build yet, or a store page) gets
+  // its image from its own capture tooling, marked `fromTooling` in config/games.ts.
+  ...games.filter((game) => game.url && !game.capture.fromTooling).map((game) => ({ ...game, kind: 'game' })),
   ...projects.filter((project) => project.capture && project.url).map((project) => ({ ...project, kind: 'project' })),
 ]
 

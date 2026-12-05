@@ -122,6 +122,8 @@ export const gamesPage = {
   title: ['The', 'cabinet.'],
   intro: 'Every game here runs in a browser, and every image is a real gameplay capture. The status labels are honest: some are close to done, some are early builds.',
   play: 'Play',
+  // A game with a `trailer` plays it in place on its card's screen; the YouTube link is for elsewhere.
+  trailer: { play: 'Watch the trailer', youtube: 'Watch on YouTube' },
   aboutLabel: 'How it plays',
   captureLabel: 'Gameplay capture',
   listLabel: 'All games',

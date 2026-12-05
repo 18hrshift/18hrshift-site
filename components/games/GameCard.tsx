@@ -3,13 +3,17 @@ import Link from 'next/link'
 import type { Game } from '@/config/games'
 import { people } from '@/config/people'
 import { gamesPage } from '@/config/site'
+import { playLabel } from '@/lib/content'
 import { ExternalLink, OwnerTag, Status } from '@/components/ui/primitives'
+import { TrailerScreen } from './TrailerScreen'
 
 const host = (url: string) => new URL(url).host
+const screenSizes = '(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw'
 
 // A game as a cartridge: genre and owner on the label, a real gameplay capture
-// on the screen, then the honest line, status, how it plays (when there's more to
-// say) and a link to play, or what's coming instead when there's no build yet.
+// on the screen (a play button for its trailer, when it has one), then the honest
+// line, status, how it plays (when there's more to say) and a link to play, or
+// what's coming instead when there's no build yet.
 export function GameCard({ game, headingLevel = 2 }: { game: Game; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
@@ -19,7 +23,9 @@ export function GameCard({ game, headingLevel = 2 }: { game: Game; headingLevel?
         <OwnerTag owner={game.owner} />
       </div>
       <figure className="cartridge-screen">
-        <Image src={game.capture.src} alt={game.capture.alt} width={game.capture.width} height={game.capture.height} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw" />
+        {game.trailer
+          ? <TrailerScreen name={game.name} trailer={game.trailer} poster={game.capture} sizes={screenSizes} />
+          : <Image src={game.capture.src} alt={game.capture.alt} width={game.capture.width} height={game.capture.height} sizes={screenSizes} />}
         <figcaption className="eyebrow cartridge-caption">{gamesPage.captureLabel}</figcaption>
       </figure>
       <div className="cartridge-body">
@@ -41,7 +47,7 @@ export function GameCard({ game, headingLevel = 2 }: { game: Game; headingLevel?
         )}
         {game.url ? (
           <ExternalLink className="cartridge-play" href={game.url}>
-            <span>{gamesPage.play}<span className="sr-only"> {game.name}</span></span>
+            <span>{playLabel(game)}<span className="sr-only"> {game.name}</span></span>
             <span className="cartridge-host">{host(game.url)} <span aria-hidden="true">↗</span></span>
           </ExternalLink>
         ) : (

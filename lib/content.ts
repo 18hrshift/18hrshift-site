@@ -3,7 +3,7 @@
 import { games, type Game } from '@/config/games'
 import { playerStatLabels, type PlayerStats } from '@/config/people'
 import { projectById, type Project } from '@/config/projects'
-import { home } from '@/config/site'
+import { gamesPage, home } from '@/config/site'
 
 export type FeaturedItem = { type: 'game'; item: Game } | { type: 'project'; item: Project }
 
@@ -12,6 +12,9 @@ export function gameById(id: string): Game {
   if (!game) throw new Error(`Unknown game id "${id}" in config.`)
   return game
 }
+
+// The words on a game's play link: its own label (a free demo, say) or plain "Play".
+export const playLabel = (game: Game) => game.playLabel ?? gamesPage.play
 
 export function featuredItems(): FeaturedItem[] {
   return home.featured.items.map((entry) =>

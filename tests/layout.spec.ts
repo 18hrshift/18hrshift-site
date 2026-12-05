@@ -4,6 +4,8 @@ import { games } from '@/config/games'
 import { people } from '@/config/people'
 import { systems } from '@/config/projects'
 import { gamesPage, home, labPage, profilePages, site } from '@/config/site'
+import { playLabel } from '@/lib/content'
+import { youtubeWatchUrl } from '@/lib/youtube'
 import { expectNoHorizontalOverflow, routes } from './helpers'
 
 // Next writes the root URL without a trailing slash.
@@ -52,7 +54,9 @@ test('core content and links work without JavaScript', async ({ browser, baseURL
   for (const item of site.nav) await expect(footer.getByRole('link', { name: item.label, exact: true })).toHaveAttribute('href', item.href)
 
   await page.goto('/games', { waitUntil: 'networkidle' })
-  for (const game of games.filter((game) => game.url)) await expect(page.getByRole('link', { name: new RegExp(`${gamesPage.play} ${game.name}`) })).toHaveAttribute('href', game.url!)
+  for (const game of games.filter((game) => game.url)) await expect(page.getByRole('link', { name: new RegExp(`^${playLabel(game)} ${game.name}`) })).toHaveAttribute('href', game.url!)
+  // Without JavaScript a trailer's play button is a plain link to the video.
+  for (const game of games.filter((game) => game.trailer)) await expect(page.getByRole('link', { name: `${gamesPage.trailer.play}: ${game.name}, ${game.trailer!.length}` })).toHaveAttribute('href', youtubeWatchUrl(game.trailer!.youtubeId))
 
   for (const id of ['john', 'joe'] as const) {
     await page.goto(people[id].page, { waitUntil: 'networkidle' })

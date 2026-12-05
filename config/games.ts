@@ -1,7 +1,9 @@
 // Every game in the cabinet. Copy and status come from each game's own README and
 // status docs; keep them in step when a game changes. Captures are real gameplay,
-// taken from the live sites by scripts/capture-sites.mjs. A game with no public
-// build yet uses a frame from its own capture tooling, cropped to 1440x900.
+// taken from the live sites by scripts/capture-sites.mjs. A game whose link isn't
+// its own playable site (no public build yet, or a store page like itch.io) uses a
+// frame from its own capture tooling, cropped to 1440x900, marked `fromTooling` so
+// the capture script leaves it alone.
 
 import type { PersonId } from './people'
 
@@ -19,12 +21,19 @@ type GameBase = {
   note?: string
   // How it plays, a few short lines folded into the card under gamesPage.aboutLabel.
   about?: readonly string[]
-  capture: { src: string; alt: string; width: number; height: number }
+  capture: { src: string; alt: string; width: number; height: number; fromTooling?: true }
+  // A trailer on YouTube. The card's screen plays it in place, from youtube-nocookie.com,
+  // and loads nothing from YouTube until someone asks for it (lib/youtube.ts).
+  trailer?: { youtubeId: string; title: string; length: string }
 }
 
 // A game is playable now, with a link to play it, or not yet, with what is
-// coming in place of that link.
-export type Game = GameBase & ({ url: string; comingSoon?: never } | { url?: never; comingSoon: string })
+// coming in place of that link. `playLabel` replaces gamesPage.play on the link
+// when plain "Play" would undersell it, like a free demo.
+export type Game = GameBase & (
+  | { url: string; playLabel?: string; comingSoon?: never }
+  | { url?: never; playLabel?: never; comingSoon: string }
+)
 
 const capture = (id: string, alt: string) => ({ src: `/games/${id}.webp`, alt: `Gameplay capture: ${alt}`, width: 1440, height: 900 })
 
@@ -33,21 +42,23 @@ export const games: readonly Game[] = [
     id: 'biscayne',
     name: 'Sunken Assets',
     genre: 'Crime sim + roguelite',
-    line: 'Miami Beach, 1983. Inherit your grandpa’s run-down strip mall, find out he was laundering cartel money, and keep up the payments. Then take the airboat into the swamp.',
+    line: 'Miami Beach, 1983. Grandpa left you a strip mall and a mob debt. Run the shops, wash the mob’s money every week, and shoot your way through the Everglades.',
     status: 'In development',
     owner: 'john',
-    comingSoon: 'Demo coming soon',
+    url: 'https://18hrshift.itch.io/sunken-assets',
+    playLabel: 'Play the free demo',
     accent: 'blue',
     bestOn: 'Desktop, keyboard or gamepad',
     about: [
-      'Days on the strip: fix up storefronts, sign tenants and keep them happy.',
-      'Evenings, wash the dirty cash through your fronts. Wash too much and the heat comes.',
-      'Wednesdays the cartel drops off more cash. Sundays they collect, and the vig only goes up.',
-      'Saturday mornings, bid on storage units at the auction past the end of the block.',
-      'Swamp runs on Uncle Dale’s airboat: auto-firing weapons, level-ups and five stages with a boss in each.',
-      'One story across both halves, with a strip full of tenants and something humming out in the swamp.',
+      'Days on the strip: book repairs, buy leases, sign tenants and keep them happy. Grandpa Sal’s ledger keeps the books.',
+      'Wednesdays, Nando drops off an envelope of dirty cash from the people at La Paloma. Sundays, he wants it back clean, plus the vig.',
+      'Wash it through the laundromat, the pawn shop and any front that will have you. Wash more than a place could take in, and a detective comes around asking.',
+      'Haggle with walk-ins at the pawn counter, and bid on abandoned lockers at the Saturday storage auction.',
+      'Runs into the Everglades on Uncle Dale’s airboat: guns that fire on their own, level-ups, evolving weapons and a boss at the end of every stage.',
+      'A strip full of neighbors: a disco owner who won’t admit disco is dead, a barber who remembers every word Sal said in his chair, and a laundry lady who is the best criminal on the block.',
     ],
-    capture: capture('biscayne', 'Collins Avenue by day, the pawn shop and the Suds City laundromat with tenants out front.'),
+    capture: { ...capture('biscayne', 'Collins Avenue by day, the pawn shop and the Suds City laundromat with tenants out front.'), fromTooling: true },
+    trailer: { youtubeId: 'yh3nksGT9ZE', title: 'Sunken Assets trailer', length: '1:27' },
   },
   {
     id: 'exponential-dead',
