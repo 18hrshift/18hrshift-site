@@ -23,6 +23,7 @@ Relaunched October 27, 2026 as the joint portfolio of John Byrnes and Joe Lancel
 - Idea pile pitches (Side quests on the site) describe what actually got built, and the stage stays honest. No private hosts, client names or other people's data in them.
 - Joe's surname is **Lancellotti**, with a c (L-a-n-c-e-l-l-o-t-t-i). It was misspelled "Lanellotti" until November 17, 2026. Full names are typed once, in `config/people.ts`; any copy that names John or Joe interpolates `people.<id>.name` (see the top of `config/site.ts`) instead of retyping it.
 - Player stats render only when they have a value. Avatar paths live in one `config/people.ts` entry each so a swap is one line.
+- Video: a game's `trailer` in `config/games.ts` embeds from youtube-nocookie.com only after a click (`TrailerScreen`), with the game's capture as the poster. Don't add an embed that loads YouTube on page load.
 - Fonts: Barlow Condensed for display, Barlow for body, JetBrains Mono for labels.
 - Shared color tokens live in `app/globals.css`; feature styles in `styles/`. Use the tokens in components. Three.js and the share images read the token values.
 - `LabScene` is dynamically loaded with `ssr: false` inside client components. Dispose renderer resources, respect reduced motion, and stop offscreen/background render loops. React Strict Mode reuses the canvas: do not force context loss during effect replay cleanup.
