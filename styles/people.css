@@ -80,3 +80,23 @@
   .player-name { font-size: clamp(32px, 10vw, 46px); }
   .profile-photo { width: 46%; left: 0; }
 }
+
+/* A third accent for a third player. */
+.player-card--blue { --player: var(--clr-blue); }
+/* No avatar yet: their initials in the portrait. */
+.player-monogram { position: relative; z-index: 1; font: 800 clamp(64px, 7vw, 112px)/1 var(--font-barlow-condensed), sans-serif; letter-spacing: -.02em; color: var(--player); opacity: .85; }
+.player-title, .profile-title { color: var(--player); }
+.player-title { margin-top: 10px; }
+.profile-title { margin-top: 18px; }
+.player-card .player-line { margin-top: 8px; }
+
+/* Team page */
+.team { padding-bottom: clamp(60px, 8vw, 120px); }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(18px, 2vw, 28px); }
+.team-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; scroll-margin-top: 110px; padding: clamp(22px, 2.4vw, 32px); border: 1px solid var(--clr-rule); border-top: 4px solid var(--player); border-radius: 6px; background: var(--clr-surface); }
+.team-card:target { border-color: var(--player); }
+.team-name { margin-top: 8px; font: 800 clamp(34px, 3.4vw, 50px)/.95 var(--font-barlow-condensed), sans-serif; letter-spacing: -.025em; text-transform: uppercase; }
+.team-title { color: var(--player); }
+.team-focus { color: var(--clr-muted); font-size: 16px; line-height: 1.55; }
+.team-link { margin-top: auto; padding-top: 10px; display: inline-flex; gap: 10px; font-size: 13px; font-weight: 600; color: var(--player); }
+.team-link:hover { color: var(--clr-ink); }

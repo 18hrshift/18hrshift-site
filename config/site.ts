@@ -2,19 +2,23 @@
 // values; none of this text should be typed anywhere else.
 
 import { blogZone } from './blog-zone'
-import { people, playerOrder, type PersonId } from './people'
+import { people, playerOrder, teamOrder, type PlayerId } from './people'
 import { siteOrigin } from './origin'
 
-// Full names are spelled once, in config/people.ts. Copy that names John or Joe
-// reads them from there, so a fix to a name is a one-line change.
+// Full names are spelled once, in config/people.ts. Copy that names anyone on the
+// team reads them from there, so a fix to a name is a one-line change.
 const john = people.john.name
 const joe = people.joe.name
 const founders = `${john} and ${joe}`
+const teamNames = teamOrder.map((id) => people[id].name)
+// "A, B and C"
+const team = `${teamNames.slice(0, -1).join(', ')} and ${teamNames.at(-1)}`
+const teamPath = '/team'
 
 export const site = {
   name: '18HRSHIFT',
   tagline: 'Ideas don’t clock out.',
-  description: `18HRSHIFT is ${founders}: internet native, AI native, building games, music tools, platforms and odd experiments out in the open.`,
+  description: `18HRSHIFT is a game studio: ${team}. Three gamers, internet native and AI native, building games first, plus music tools, platforms and odd experiments, out in the open.`,
   url: siteOrigin,
   locale: 'en_US',
   email: 'admin@18hrshift.com',
@@ -29,10 +33,11 @@ export const site = {
     { label: 'Lab', href: '/lab' },
     { label: 'Side quests', href: '/side-quests' },
     { label: 'Blog', href: blogZone.path },
+    { label: 'Team', href: teamPath },
     ...playerOrder.map((id) => ({ label: people[id].firstName, href: people[id].page })),
   ],
   contactLink: { label: 'Build with us', href: '/#contact' },
-  headerNote: ['Two players.', 'One long shift.'],
+  headerNote: ['Three players.', 'One long shift.'],
   footerNote: 'Always a work in progress.',
   menu: { open: 'Menu +', close: 'Close −' },
   skipLink: 'Skip to content',
@@ -44,9 +49,9 @@ export const home = {
   description: site.description,
   hero: {
     eyebrow: 'Now playing',
-    credit: `${john} + ${joe}`,
+    credit: teamNames.join(' + '),
     title: ['Ideas don’t', 'clock out.'],
-    body: `18HRSHIFT is ${founders}. Internet native from the start, AI native now. We use AI to go from idea to working thing in days, then put it out in the open to see what sticks. Games, music tools, platforms, odd experiments. Collaborators welcome.`,
+    body: `18HRSHIFT is a game studio: ${team}, three lifelong gamers. Internet native from the start, AI native now. We use AI to go from idea to working thing in days, then put it out in the open to see what sticks. Games first, plus music tools, platforms and odd experiments. Collaborators welcome.`,
     primary: { label: 'Play the games', href: '/games' },
     secondary: { label: 'Meet the players', href: '#players' },
   },
@@ -55,12 +60,15 @@ export const home = {
   tickerPause: 'Pause motion',
   players: {
     eyebrow: '01 / Meet the players',
-    title: ['Two players.', 'One shift.'],
+    title: ['Three players.', 'One shift.'],
     mode: 'Co-op mode',
     readyLabel: 'Ready',
+    // The card of a team member with no profile page links to their entry on the team page.
+    teamLink: 'On the team page',
     originEyebrow: 'Origin story',
     originTitle: 'Long-time best friends.',
     origin: 'We grew up in suburban Long Island playing video games and tinkering with electronics. We both dabbled in code and it never quite stuck. Agentic coding brought us back, to finally understand the machines we’ve always loved.',
+    originMore: `${people.max.firstName}, a long-time friend of us both and just as much of a gamer, makes it three.`,
     // Converted to sRGB and saved with no metadata (no EXIF, location or color profile).
     originPhoto: {
       src: '/people/joe-and-john-hike.jpg',
@@ -73,7 +81,7 @@ export const home = {
   featured: {
     eyebrow: '02 / Featured work',
     title: ['Out of our heads.', 'Into the open.'],
-    aside: 'A mix of what we’ve made: games, platforms, a podcast and ideas we couldn’t leave alone.',
+    aside: 'Games first. Then the platforms, a podcast and ideas we couldn’t leave alone.',
     // The wide lead card above the grid: one game from config/games.ts with its trailer
     // (or capture), play link and trailer link. Its name, genre, status and links come
     // from the game's entry; only the flag and the line are written here.
@@ -83,7 +91,10 @@ export const home = {
       line: 'Miami Beach, 1983. Grandpa left you a strip mall and a mob debt. The whole first act is free to play in your browser.',
     },
     // Mixed on purpose: `game` ids come from config/games.ts, `project` ids from config/projects.ts.
+    // Games lead; the rest of the work follows.
     items: [
+      { type: 'game', id: 'co-op-fishing' },
+      { type: 'game', id: 'fourth-and-chalk' },
       { type: 'game', id: 'exponential-dead' },
       { type: 'project', id: 'power-hour-club' },
       { type: 'project', id: 'hairraiser' },
@@ -95,7 +106,7 @@ export const home = {
   games: {
     eyebrow: '03 / The cabinet',
     title: ['Press start.'],
-    aside: 'All playable in a browser. Some are close to done, some are early builds. Every card says which.',
+    aside: 'Some you can play in a browser now. Some are early builds, and some are still in design. Every card says which.',
     link: 'See every game',
     countLabel: 'games',
     listLabel: 'Games in the cabinet',
@@ -125,18 +136,29 @@ export const home = {
 export const gamesPage = {
   path: '/games',
   metaTitle: 'Games',
-  description: `Every 18HRSHIFT game in one place: browser games by ${founders}, from daily games to early builds, with real gameplay captures.`,
+  description: `Every 18HRSHIFT game in one place, by ${team}: the games in development and the browser games you can play now.`,
   eyebrow: 'Games',
   title: ['The', 'cabinet.'],
-  intro: 'Every game here runs in a browser, and every image is a real gameplay capture. The status labels are honest: some are close to done, some are early builds.',
+  intro: 'The games we’re building, and the ones you can play in a browser now. Every image says what it is: a gameplay capture, an in-engine capture or concept art. The status labels are honest: some are close to done, some are early builds, some are still in design.',
   play: 'Play',
   // A game with a `trailer` plays it in place on its card's screen; the YouTube link is for elsewhere.
   trailer: { play: 'Watch the trailer', youtube: 'Watch on YouTube' },
   aboutLabel: 'How it plays',
-  captureLabel: 'Gameplay capture',
+  // The screen of a game with no approved image yet: its name, and this label.
+  noImageLabel: 'No captures yet',
   listLabel: 'All games',
-  // An empty cartridge slot at the end of the cabinet, held for Joe's games.
-  emptySlot: { owner: 'joe', label: 'Slot reserved', screen: 'Insert cartridge', body: 'More of Joe’s games are on the way.' },
+} as const
+
+// The team page: everyone on the team with their title and what they cover.
+export const teamPage = {
+  path: teamPath,
+  metaTitle: 'Team',
+  description: `The 18HRSHIFT team: ${team}. Three long-time friends and lifelong gamers making games.`,
+  eyebrow: 'Team',
+  title: ['The', 'team.'],
+  intro: 'Three long-time friends and lifelong gamers, making games as 18HRSHIFT.',
+  listLabel: 'The team',
+  profileLink: (firstName: string) => `${firstName}’s page`,
 } as const
 
 export const labPage = {
@@ -194,10 +216,10 @@ export type ProfileSection =
 
 // One entry per person page; the path is the person's `page` in config/people.ts.
 // Sections render in order. A games or ideas section is left out while it would be empty.
-export const profilePages: Readonly<Record<PersonId, { metaTitle: string; description: string; sections: readonly ProfileSection[] }>> = {
+export const profilePages: Readonly<Record<PlayerId, { metaTitle: string; description: string; sections: readonly ProfileSection[] }>> = {
   john: {
     metaTitle: john,
-    description: `${john}, co-founder of 18HRSHIFT. His games, Hairraiser, the Andrew Asks How podcast, the systems he runs and his side quests.`,
+    description: `${john}, ${people.john.title} of 18HRSHIFT. His games, Hairraiser, the Andrew Asks How podcast, the systems he runs and his side quests.`,
     sections: [
       { id: 'show', title: 'The show', kind: 'projects', projects: ['aah'] },
       { id: 'platform', title: 'The platform', kind: 'projects', projects: ['hairraiser'] },
@@ -208,7 +230,7 @@ export const profilePages: Readonly<Record<PersonId, { metaTitle: string; descri
   },
   joe: {
     metaTitle: joe,
-    description: `${joe}, co-founder of 18HRSHIFT. OurTV, SpotSlop, Power Hour Club, NYBEC Tracker, the Marginalia reading app, a Nintendo DS fan translation and a long list of side quests.`,
+    description: `${joe}, ${people.joe.title} of 18HRSHIFT. OurTV, SpotSlop, Power Hour Club, NYBEC Tracker, the Marginalia reading app, a Nintendo DS fan translation and a long list of side quests.`,
     sections: [
       { id: 'live', title: 'Live now', kind: 'projects', projects: ['ourtv', 'power-hour-club', 'nybec'] },
       { id: 'games', title: 'His games', kind: 'games' },

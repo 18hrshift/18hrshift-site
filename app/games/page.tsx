@@ -1,7 +1,7 @@
 import { games } from '@/config/games'
 import { gamesPage } from '@/config/site'
 import { pageMetadata } from '@/lib/metadata'
-import { EmptySlot, GameCard } from '@/components/games/GameCard'
+import { GameCard } from '@/components/games/GameCard'
 import { DisplayTitle } from '@/components/ui/primitives'
 import '@/styles/games.css'
 
@@ -18,7 +18,6 @@ export default function GamesPage() {
       <section className="section-shell cabinet" aria-label={gamesPage.listLabel}>
         <div className="cabinet-grid">
           {games.map((game) => <GameCard key={game.id} game={game} />)}
-          <EmptySlot />
         </div>
       </section>
     </>

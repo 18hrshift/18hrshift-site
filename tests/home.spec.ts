@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { games } from '@/config/games'
-import { people } from '@/config/people'
-import { gamesPage, home, site } from '@/config/site'
-import { featuredItems, playLabel, spotlightGame } from '@/lib/content'
+import { hasProfile, people, teamOrder } from '@/config/people'
+import { gamesPage, home, site, teamPage } from '@/config/site'
+import { featuredItems, ownersOf, playLabel, spotlightGame } from '@/lib/content'
 import { youtubeWatchUrl } from '@/lib/youtube'
 import { jsonLdNodes } from './helpers'
 
@@ -19,31 +19,44 @@ test('hero, players and origin story render from config', async ({ page }) => {
   await expect(page.getByRole('link', { name: home.hero.primary.label })).toHaveAttribute('href', home.hero.primary.href)
 
   const players = page.locator('#players')
-  for (const id of ['john', 'joe'] as const) {
-    const person = people[id]
-    const card = players.getByRole('article', { name: person.name })
-    await expect(card.getByRole('img', { name: person.avatar.alt })).toBeVisible()
-    await expect(card).toContainText(person.line)
-    await expect(card).toContainText(person.initials)
+  await expect(players.getByRole('article')).toHaveCount(teamOrder.length)
+  for (const id of teamOrder) {
+    const member = people[id]
+    const card = players.getByRole('article', { name: member.name })
+    await expect(card).toContainText(member.initials)
+    await expect(card).toContainText(member.title)
     await expect(card.getByRole('link')).toHaveCount(1)
-    await expect(card.getByRole('link', { name: new RegExp(`${person.firstName}’s page`) })).toHaveAttribute('href', person.page)
+    if (hasProfile(member)) {
+      await expect(card.getByRole('img', { name: member.avatar.alt })).toBeVisible()
+      await expect(card).toContainText(member.line)
+      await expect(card.getByRole('link', { name: new RegExp(`${member.firstName}’s page`) })).toHaveAttribute('href', member.page)
+    } else {
+      // No profile page or avatar yet: initials in the portrait, a link to the team page.
+      await expect(card.getByRole('img')).toHaveCount(0)
+      await expect(card).toContainText(member.focus)
+      await expect(card.getByRole('link', { name: new RegExp(home.players.teamLink) })).toHaveAttribute('href', `${teamPage.path}#${id}`)
+    }
   }
   await players.getByRole('link', { name: /Joe’s page/ }).click()
   await expect(page).toHaveURL(/\/joe$/)
   await page.goBack()
 
   await expect(players.getByText(home.players.origin)).toBeVisible()
+  await expect(players.getByText(home.players.originMore)).toBeVisible()
 })
 
 test('featured work links to the real thing and tags each card with its owner', async ({ page }) => {
   const cards = page.locator('#work .featured-card')
   const items = featuredItems()
   await expect(cards).toHaveCount(items.length)
-  for (const [index, { item }] of items.entries()) {
+  for (const [index, entry] of items.entries()) {
+    const { item } = entry
     const card = cards.nth(index)
     await expect(card.getByRole('heading', { level: 3 })).toContainText(item.name)
-    await expect(card.locator('.owner-tag')).toContainText(people[item.owner].initials)
-    await expect(card.locator('.owner-tag')).toContainText(people[item.owner].firstName)
+    for (const [tag, owner] of ownersOf(entry).entries()) {
+      await expect(card.locator('.owner-tag').nth(tag)).toContainText(people[owner].initials)
+      await expect(card.locator('.owner-tag').nth(tag)).toContainText(people[owner].firstName)
+    }
     if (item.url) {
       const link = card.getByRole('link', { name: new RegExp(item.name) })
       await expect(link).toHaveAttribute('href', item.url)
@@ -58,8 +71,8 @@ test('the spotlight above featured work shows its game, line, trailer and links 
   await expect(spotlight).toContainText(home.featured.spotlight.flag)
   await expect(spotlight).toContainText(home.featured.spotlight.line)
   await expect(spotlight).toContainText(game.status)
-  await expect(spotlight.locator('.owner-tag')).toContainText(people[game.owner].firstName)
-  await expect(spotlight.getByRole('img', { name: game.capture.alt })).toBeVisible()
+  await expect(spotlight.locator('.owner-tag').first()).toContainText(people[game.owners[0]].firstName)
+  await expect(spotlight.getByRole('img', { name: game.image!.alt })).toBeVisible()
   expect(game.url, 'the spotlit game has somewhere to play it').toBeTruthy()
   const play = spotlight.getByRole('link', { name: new RegExp(`^${playLabel(game)}`) })
   await expect(play).toHaveAttribute('href', game.url!)
@@ -95,7 +108,7 @@ test('the lab teaser and contact lead somewhere real', async ({ page }) => {
   await expect(contact.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', site.github)
 })
 
-test('Organization JSON-LD names both founders by stable @id', async ({ page }) => {
+test('Organization JSON-LD names the founders and every team member by stable @id', async ({ page }) => {
   const nodes = await jsonLdNodes(page)
   const org = nodes.find((node) => node['@type'] === 'Organization')
   expect(org).toMatchObject({
@@ -103,16 +116,22 @@ test('Organization JSON-LD names both founders by stable @id', async ({ page }) 
     name: site.name,
     url: site.url,
     founder: [{ '@id': 'https://18hrshift.com/john#person' }, { '@id': 'https://18hrshift.com/joe#person' }],
+    member: [{ '@id': 'https://18hrshift.com/john#person' }, { '@id': 'https://18hrshift.com/joe#person' }, { '@id': 'https://18hrshift.com/team#max' }],
     sameAs: [site.github],
   })
   for (const id of ['john', 'joe'] as const) {
     expect(nodes.find((node) => node['@id'] === `https://18hrshift.com/${id}#person`)).toMatchObject({
       '@type': 'Person',
       name: people[id].name,
+      jobTitle: people[id].title,
       url: `https://18hrshift.com/${id}`,
       worksFor: { '@id': 'https://18hrshift.com/#org' },
     })
   }
+  // Max has no profile page or photo yet: no url, image or sameAs.
+  const max = nodes.find((node) => node['@id'] === 'https://18hrshift.com/team#max')
+  expect(max).toMatchObject({ '@type': 'Person', name: people.max.name, jobTitle: people.max.title, worksFor: { '@id': 'https://18hrshift.com/#org' } })
+  for (const key of ['url', 'image', 'sameAs']) expect(max).not.toHaveProperty(key)
 })
 
 test('the tag ticker scrolls, and its checkbox pauses it without JavaScript state', async ({ page }) => {

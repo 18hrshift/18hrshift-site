@@ -1,16 +1,24 @@
 import Image from 'next/image'
+import { imageLabels } from '@/config/games'
 import { home } from '@/config/site'
-import { featuredItems, type FeaturedItem } from '@/lib/content'
+import { featuredItems, ownersOf, type FeaturedItem } from '@/lib/content'
+import { TitleScreen } from '@/components/games/GameScreen'
 import ProjectArtwork from '@/components/projects/ProjectArtwork'
-import { ExternalLink, OwnerTag, SectionHead, Status } from '@/components/ui/primitives'
+import { ExternalLink, OwnerTags, SectionHead, Status } from '@/components/ui/primitives'
 import { Spotlight } from './Spotlight'
 
+// A game's image with its label (gameplay capture, in-engine capture or concept art),
+// or its title screen; a project's own artwork.
 function Art({ entry }: { entry: FeaturedItem }) {
-  if (entry.type === 'game') {
-    const { capture } = entry.item
-    return <Image className="featured-capture" src={capture.src} alt={capture.alt} fill sizes="(max-width: 760px) 92vw, 60vw" />
-  }
-  return <ProjectArtwork project={entry.item} />
+  if (entry.type === 'project') return <ProjectArtwork project={entry.item} />
+  const { image, name } = entry.item
+  if (!image) return <TitleScreen name={name} />
+  return (
+    <>
+      <Image className="featured-capture" src={image.src} alt={image.alt} fill sizes="(max-width: 760px) 92vw, 60vw" />
+      <span className="eyebrow project-capture-label">{imageLabels[image.kind]}</span>
+    </>
+  )
 }
 
 // One game spotlit wide on top, then mixed work, each card tagged with whose it is
@@ -32,7 +40,7 @@ export function Featured() {
               <div className="featured-info">
                 <div className="featured-tags">
                   <span className="eyebrow featured-kind">{kind}</span>
-                  <OwnerTag owner={item.owner} />
+                  <OwnerTags owners={ownersOf(entry)} />
                 </div>
                 <h3 className="featured-name">
                   {item.url

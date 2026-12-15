@@ -43,6 +43,12 @@ export function OwnerTag({ owner }: { owner: PersonId }) {
   )
 }
 
+// Everyone who leads a piece of work, side by side.
+export function OwnerTags({ owners }: { owners: readonly PersonId[] }) {
+  if (owners.length === 1) return <OwnerTag owner={owners[0]} />
+  return <span className="owner-tags">{owners.map((owner) => <OwnerTag key={owner} owner={owner} />)}</span>
+}
+
 export function Status({ children }: { children: React.ReactNode }) {
   return <span className="status-label"><i aria-hidden="true" />{children}</span>
 }

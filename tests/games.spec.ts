@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test'
-import { games } from '@/config/games'
+import { games, gamesBy, imageLabels } from '@/config/games'
 import { people } from '@/config/people'
 import { gamesPage } from '@/config/site'
 import { playLabel } from '@/lib/content'
 import { youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/youtube'
 
-test('every configured game has an honest card with a real capture and a play link, or what is coming instead', async ({ page }) => {
+test('every configured game has an honest card with a labeled image (or a title screen) and a play link, or what is coming instead', async ({ page }) => {
   await page.goto('/games', { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { level: 1 })).toContainText(gamesPage.title.join(''))
   for (const game of games) {
@@ -15,15 +15,24 @@ test('every configured game has an honest card with a real capture and a play li
     await expect(card).toContainText(game.line)
     await expect(card).toContainText(game.status)
     await expect(card).toContainText(game.genre)
-    await expect(card.locator('.owner-tag')).toContainText(people[game.owner].firstName)
+    await expect(card.locator('.owner-tag')).toHaveCount(game.owners.length)
+    for (const [index, owner] of game.owners.entries()) await expect(card.locator('.owner-tag').nth(index)).toContainText(people[owner].firstName)
     if (game.nameNote) await expect(card).toContainText(game.nameNote)
+    if (game.note) await expect(card).toContainText(game.note)
 
-    const capture = card.getByRole('img', { name: game.capture.alt })
-    expect(game.capture.alt).toMatch(/^Gameplay capture: /)
-    await capture.scrollIntoViewIfNeeded()
-    await expect(capture).toBeVisible()
-    expect(await capture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), `${game.name} capture loads`).toBe(true)
-    await expect(card.locator('figcaption')).toHaveText(gamesPage.captureLabel)
+    if (game.image) {
+      const label = imageLabels[game.image.kind]
+      const image = card.getByRole('img', { name: game.image.alt })
+      expect(game.image.alt.startsWith(`${label}: `), `${game.name} alt text says what the image is`).toBe(true)
+      await image.scrollIntoViewIfNeeded()
+      await expect(image).toBeVisible()
+      expect(await image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), `${game.name} image loads`).toBe(true)
+      await expect(card.locator('figcaption')).toHaveText(label)
+    } else {
+      await expect(card.getByRole('img')).toHaveCount(0)
+      await expect(card.locator('.title-screen-name')).toHaveText(game.name)
+      await expect(card.locator('figcaption')).toHaveText(gamesPage.noImageLabel)
+    }
 
     if (game.url) {
       const play = card.getByRole('link', { name: new RegExp(`^${playLabel(game)} ${game.name}`) })
@@ -52,12 +61,20 @@ test('a game with more to say folds how it plays into its card, closed until ask
   }
 })
 
-test('the cabinet holds an empty slot for the player whose games are still coming', async ({ page }) => {
-  await page.goto('/games', { waitUntil: 'networkidle' })
-  const slot = page.getByRole('article', { name: people[gamesPage.emptySlot.owner].firstName, exact: true })
-  await expect(slot).toContainText(gamesPage.emptySlot.body)
-  await expect(slot.locator('.owner-tag')).toContainText(people[gamesPage.emptySlot.owner].initials)
-  await expect(slot.getByRole('link')).toHaveCount(0)
+test('every game has a unique id, at least one known lead, and an image under any trailer', () => {
+  expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
+  for (const game of games) {
+    expect(game.owners.length, game.id).toBeGreaterThan(0)
+    for (const owner of game.owners) expect(Object.keys(people), game.id).toContain(owner)
+    if (game.trailer) expect(game.image, `${game.id} has a poster for its trailer`).toBeTruthy()
+    if (game.image) expect(game.image.src).toBe(`/games/${game.id}.webp`)
+  }
+})
+
+test('a game led by two people is listed under both of them', () => {
+  const coLed = games.filter((game) => game.owners.length > 1)
+  expect(coLed.length).toBeGreaterThan(0)
+  for (const game of coLed) for (const owner of game.owners) expect(gamesBy(owner).map((item) => item.id)).toContain(game.id)
 })
 
 test('a game with a trailer plays it in place, and loads nothing from YouTube until asked', async ({ page }) => {
@@ -73,7 +90,7 @@ test('a game with a trailer plays it in place, and loads nothing from YouTube un
     const card = page.getByRole('article', { name: new RegExp(`^${game.name}`) })
     const poster = card.getByRole('link', { name: `${gamesPage.trailer.play}: ${game.name}, ${length}` })
     await expect(poster).toHaveAttribute('href', youtubeWatchUrl(youtubeId))
-    await expect(poster.getByRole('img', { name: game.capture.alt })).toBeVisible()
+    await expect(poster.getByRole('img', { name: game.image!.alt })).toBeVisible()
     await expect(card.locator('iframe')).toHaveCount(0)
     expect(youtube, 'no YouTube request before the trailer is asked for').toEqual([])
 

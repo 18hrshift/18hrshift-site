@@ -1,7 +1,7 @@
 // Small read helpers over config. They throw on a bad id so a typo fails the build.
 
 import { games, type Game } from '@/config/games'
-import { playerStatLabels, type PlayerStats } from '@/config/people'
+import { playerStatLabels, type PersonId, type PlayerStats } from '@/config/people'
 import { projectById, type Project } from '@/config/projects'
 import { gamesPage, home } from '@/config/site'
 
@@ -12,6 +12,9 @@ export function gameById(id: string): Game {
   if (!game) throw new Error(`Unknown game id "${id}" in config.`)
   return game
 }
+
+// Who leads a featured item: a game can have several leads, a project has one owner.
+export const ownersOf = (entry: FeaturedItem): readonly PersonId[] => (entry.type === 'game' ? entry.item.owners : [entry.item.owner])
 
 // The words on a game's play link: its own label (a free demo, say) or plain "Play".
 export const playLabel = (game: Game) => game.playLabel ?? gamesPage.play

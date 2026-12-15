@@ -60,6 +60,7 @@ export function ProfilePage({ person }: { person: Person }) {
         <div className="profile-copy">
           <p className="eyebrow section-eyebrow">{person.initials} / {profileCopy.eyebrow}</p>
           <h1 className="page-title profile-name">{person.name}</h1>
+          <p className="eyebrow profile-title">{person.title}</p>
           <p className="profile-line">{person.line}</p>
           <div className="profile-bio">
             {person.bio.map((part, index) => (

@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
 import { blogZone } from '@/config/blog-zone'
-import { games } from '@/config/games'
+import { games, gamesBy } from '@/config/games'
 import { people } from '@/config/people'
 import { systems } from '@/config/projects'
-import { gamesPage, home, labPage, profilePages, site } from '@/config/site'
+import { gamesPage, home, labPage, profilePages, site, teamPage } from '@/config/site'
 import { playLabel } from '@/lib/content'
 import { youtubeWatchUrl } from '@/lib/youtube'
 import { expectNoHorizontalOverflow, routes } from './helpers'
@@ -64,7 +64,7 @@ test('core content and links work without JavaScript', async ({ browser, baseURL
     for (const paragraph of people[id].bio.flatMap((part) => part.paragraphs)) await expect(page.getByText(paragraph, { exact: true })).toBeVisible()
   }
   await page.goto('/john', { waitUntil: 'networkidle' })
-  await expect(page.getByRole('region', { name: 'His games' }).getByRole('link')).toHaveCount(games.filter((game) => game.owner === 'john').length)
+  await expect(page.getByRole('region', { name: 'His games' }).getByRole('link')).toHaveCount(gamesBy('john').length)
 
   await page.goto('/lab', { waitUntil: 'networkidle' })
   for (const line of labPage.title) await expect(page.getByRole('heading', { level: 1 })).toContainText(line)
@@ -79,6 +79,7 @@ test('each page has its own title, canonical URL and share image', async ({ page
     { path: '/john', title: `${profilePages.john.metaTitle} | ${site.name}` },
     { path: '/joe', title: `${profilePages.joe.metaTitle} | ${site.name}` },
     { path: '/lab', title: `${labPage.metaTitle} | ${site.name}` },
+    { path: teamPage.path, title: `${teamPage.metaTitle} | ${site.name}` },
   ]
   for (const { path, title } of pages) {
     await page.goto(path)

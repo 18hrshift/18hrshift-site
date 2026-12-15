@@ -91,6 +91,8 @@ img { max-width: 100%; height: auto; }
 /* Tags shared by cards */
 .owner-tag { --tag: var(--clr-accent); display: inline-flex; align-items: center; gap: 7px; font: 500 10px/1 var(--font-jetbrains), monospace; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .owner-tag--magenta { --tag: var(--clr-magenta); }
+.owner-tag--blue { --tag: var(--clr-blue); }
+.owner-tags { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; }
 .owner-initials { padding: 4px 5px; background: var(--tag); color: var(--clr-bg); border-radius: 2px; }
 .status-label { display: inline-flex; align-items: center; gap: 8px; font: 10px/1.5 var(--font-jetbrains), monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--clr-ink); }
 .status-label i { width: 6px; height: 6px; border-radius: 50%; background: var(--clr-accent); flex: 0 0 auto; }

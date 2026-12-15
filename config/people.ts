@@ -1,7 +1,12 @@
-// The two of us. Every person-facing string, image and link lives here; pages
-// and components read it. To swap an avatar, change its `avatar.src`.
+// The team. Every person-facing string, image and link lives here; pages and
+// components read it. To swap an avatar, change its `avatar.src`.
+//
+// Everyone is a team member (the team page, owner tags, JSON-LD). Players also have
+// a profile page, an avatar and a card in the home character select.
 
-export type PersonId = 'john' | 'joe'
+export type PersonId = 'john' | 'joe' | 'max'
+// Team members with a profile page.
+export type PlayerId = 'john' | 'joe'
 
 // A stat is one answer or a short list of them (Joe has two favorite bands).
 export type PlayerStatValue = string | readonly string[]
@@ -28,12 +33,24 @@ type Image = { src: string; alt: string; width: number; height: number }
 
 export type BioSection = { title?: string; paragraphs: readonly string[] }
 
-export type Person = {
+export type TeamMember = {
   id: PersonId
   // Shown as their badge on cards, tags and profiles. Initials, not P1/P2: no one's second.
   initials: string
   name: string
   firstName: string
+  // Their studio title and what they cover, on the team page. The title also shows on
+  // their player card and profile, and is their JSON-LD `jobTitle`.
+  title: string
+  focus: string
+  // A founder of the studio: listed as the Organization's `founder` in JSON-LD.
+  founder: boolean
+  accent: 'accent' | 'magenta' | 'blue'
+}
+
+// A team member with a profile page.
+export type Person = TeamMember & {
+  id: PlayerId
   page: string
   line: string
   avatar: Image
@@ -45,17 +62,19 @@ export type Person = {
   // JSON-LD `knowsAbout`, only when the person has named them.
   knowsAbout?: readonly string[]
   stats: PlayerStats
-  accent: 'accent' | 'magenta'
 }
 
-export const people: Readonly<Record<PersonId, Person>> = {
+export const people: Readonly<Record<PlayerId, Person> & Record<Exclude<PersonId, PlayerId>, TeamMember>> = {
   john: {
     id: 'john',
     initials: 'JB',
     name: 'John Byrnes',
     firstName: 'John',
+    title: 'Co-Founder & Managing Partner',
+    focus: 'Studio strategy, business development, publishing, operations and production.',
+    founder: true,
     page: '/john',
-    line: 'Co-founder. Builds the games, produces the podcast, runs the home lab.',
+    line: 'Builds the games, produces the podcast, runs the home lab.',
     avatar: {
       src: '/people/john-avatar.png',
       alt: 'John’s neon skull avatar in a gaming headset with a boom mic, holding a controller.',
@@ -113,8 +132,11 @@ export const people: Readonly<Record<PersonId, Person>> = {
     initials: 'JL',
     name: 'Joe Lancellotti',
     firstName: 'Joe',
+    title: 'Co-Founder & Studio Partner',
+    focus: 'Game development, technical direction and studio leadership.',
+    founder: true,
     page: '/joe',
-    line: 'Co-founder. Ships the games, spins the playlists, translates the imports.',
+    line: 'Ships the games, spins the playlists, translates the imports.',
     avatar: {
       src: '/people/joe-avatar.png',
       alt: 'Joe’s neon skull avatar in sunglasses, scratching records at a DJ booth.',
@@ -143,6 +165,22 @@ export const people: Readonly<Record<PersonId, Person>> = {
     },
     accent: 'magenta',
   },
+  // No profile page, avatar or photo yet: John is asking Max what he wants.
+  max: {
+    id: 'max',
+    initials: 'MK',
+    name: 'Maxwell Krahn',
+    firstName: 'Max',
+    title: 'Studio Partner',
+    focus: 'Game development, design and ownership of studio projects.',
+    founder: false,
+    accent: 'blue',
+  },
 }
 
-export const playerOrder: readonly PersonId[] = ['john', 'joe']
+// The whole team, in display order (team page, home character select, JSON-LD).
+export const teamOrder: readonly PersonId[] = ['john', 'joe', 'max']
+// The players with profile pages, in display order (nav, sitemap, side quests).
+export const playerOrder: readonly PlayerId[] = ['john', 'joe']
+
+export const hasProfile = (member: TeamMember): member is Person => 'page' in member

@@ -62,4 +62,4 @@ export function renderProfileOg(person: Person) {
   return renderOg({ eyebrow: `${person.initials} / ${profileCopy.eyebrow}`, title: [first, rest.join(' ')], footer: person.line, image: person.avatar.src })
 }
 
-export const profileOgAlt = (person: Person) => `${person.name}, co-founder of ${site.name}, with a skull avatar.`
+export const profileOgAlt = (person: Person) => `${person.name}, ${person.title} of ${site.name}, with a skull avatar.`

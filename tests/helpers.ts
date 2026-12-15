@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import type { Idea } from '@/config/ideas'
 import type { Person } from '@/config/people'
-import { ideasPage, profileCopy } from '@/config/site'
+import { ideasPage, profileCopy, teamPage } from '@/config/site'
 
-export const routes = ['/', '/games', '/lab', ideasPage.path, '/john', '/joe'] as const
+export const routes = ['/', '/games', '/lab', ideasPage.path, teamPage.path, '/john', '/joe'] as const
 
 // Parse every JSON-LD block on the page and flatten @graph entries into one list.
 export async function jsonLdNodes(page: Page): Promise<Record<string, unknown>[]> {
@@ -25,6 +25,7 @@ export async function expectNoHorizontalOverflow(page: Page, label: string) {
 // The profile header shared by /john and /joe: name, avatar, bio, quote, stats and links.
 export async function expectProfileHeader(page: Page, person: Person) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(person.name)
+  await expect(page.locator('.profile-title')).toHaveText(person.title)
   await expect(page.getByRole('img', { name: person.avatar.alt })).toBeVisible()
   if (person.photo) await expect(page.getByRole('img', { name: person.photo.alt })).toBeVisible()
   else await expect(page.locator('.profile-photo')).toHaveCount(0)

@@ -2,19 +2,19 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import type { Game } from '@/config/games'
+import type { Game, GameImage } from '@/config/games'
 import { gamesPage } from '@/config/site'
 import { youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/youtube'
 
 type Props = {
   name: string
   trailer: NonNullable<Game['trailer']>
-  poster: Game['capture']
+  poster: GameImage
   sizes: string
 }
 
 // A game's screen with its trailer behind a play button. Until someone presses it,
-// the screen is the game's own capture and nothing loads from YouTube. Pressing it
+// the screen is the game's own image and nothing loads from YouTube. Pressing it
 // swaps in the youtube-nocookie.com player, which starts at once. Without
 // JavaScript (or with a modifier key) it is a plain link to the video on YouTube.
 export function TrailerScreen({ name, trailer, poster, sizes }: Props) {
