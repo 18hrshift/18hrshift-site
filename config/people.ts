@@ -94,6 +94,7 @@ export const people: Readonly<Record<PlayerId, Person> & Record<Exclude<PersonId
           'I’ve been tinkering with hardware since middle school. Computers always fascinated me, but programming never fully clicked. AI bridged that gap.',
           'I’ve used language models since GPT, before ChatGPT existed, and now I’m deep into agentic workflows, automation pipelines and anything that saves a ton of time and effort.',
           'I studied economics in college and still love it. I’ve followed crypto for years, as an interested watcher, not an evangelist. And I think we’ll see a solo-founded trillion-dollar company in our lifetime.',
+          'My first business started in middle school: selling books online for a local bookstore. I researched, listed and shipped every eBay and Amazon sale, and split the profit with the owner.',
           'I co-founded Andrew Asks How with Andrew Forte and produced all 100 episodes, and I run Sonogee, my production company.',
         ],
       },
